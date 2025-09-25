@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donate for Children</title>
+
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<!-- QR Code Library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+<style>
+body { font-family: 'Arial', sans-serif; margin: 0; padding: 0; position: relative; height: 100vh; overflow-x: hidden; }
+
+/* Background Slideshow */
+.bg-slide { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-size: cover; background-position: center; transition: opacity 1.5s ease-in-out; z-index: 0; }
+.overlay { position: fixed; top:0; left:0; width:100%; height:100%; background-color: rgba(0,0,0,0.5); z-index:1; }
+
+header { background-color: rgba(255,111,97,0.9); color: white; padding: 25px; text-align: center; position: relative; z-index: 2; }
+header h1 { margin: 0; }
+
+.content { max-width: 900px; margin: 30px auto; padding: 20px; position: relative; z-index: 2; }
+
+.donation-box { background-color: rgba(255, 255, 255, 0.95); border-radius: 15px; padding: 30px; box-shadow: 0 6px 15px rgba(0,0,0,0.25); text-align: center; }
+
+/* Carousel */
+.carousel { position: relative; max-width: 100%; overflow: hidden; border-radius: 15px; margin-bottom: 20px; }
+.carousel img { width: 100%; display: none; border-radius: 15px; }
+.carousel img.active { display: block; }
+
+.donation-box h2 { margin-bottom: 15px; }
+.donation-box input[type="number"] { padding: 10px; font-size: 18px; width: 150px; margin-bottom: 15px; border-radius: 8px; border: 1px solid #ccc; }
+
+.donation-button { display: inline-block; margin: 10px; padding: 15px 25px; font-size: 18px; border: none; border-radius: 10px; cursor: pointer; color: white; transition: 0.3s; }
+.donation-button.phonepe { background-color: #3c5be8; }
+.donation-button.googlepay { background-color: #34a853; }
+.donation-button:hover { transform: scale(1.05); opacity: 0.9; }
+
+.progress-container { background-color: #eee; border-radius: 15px; margin: 20px 0; height: 25px; width: 100%; overflow: hidden; }
+.progress-bar { height: 100%; background-color: #ff6f61; width: 0%; transition: width 1s ease; text-align: center; color: white; line-height: 25px; font-weight: bold; }
+
+.qr-container { margin-top: 20px; }
+
+/* Thank You Popup */
+.thankyou-popup { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; padding: 30px; border-radius: 15px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 10; text-align: center; width: 80%; max-width: 400px; }
+.thankyou-popup button { padding: 10px 20px; margin-top: 15px; background: #ff6f61; color: white; border: none; border-radius: 8px; cursor: pointer; }
+
+/* Social Share Buttons */
+.social-share { margin-top: 20px; }
+.social-share a { display: inline-block; margin: 5px; text-decoration: none; padding: 10px 15px; border-radius: 8px; color: white; font-weight: bold; transition: 0.3s; }
+.social-share a.whatsapp { background: #25D366; }
+.social-share a.facebook { background: #3b5998; }
+.social-share a.twitter { background: #1DA1F2; }
+.social-share a.linkedin { background: #0077B5; }
+.social-share a:hover { opacity: 0.8; }
+
+footer { margin-top: 40px; text-align: center; color: #fff; padding: 20px; position: relative; z-index: 2; }
+
+@media(max-width:600px){ .donation-box input[type="number"] { width: 100%; } .donation-button { width: 100%; margin: 10px 0; } }
+</style>
+</head>
+<body>
+
+<!-- Background Slideshow -->
+<div class="bg-slide" id="bg1" style="background-image: url('https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?auto=format&fit=crop&w=1470&q=80'); opacity:1;"></div>
+<div class="bg-slide" id="bg2" style="background-image: url('https://images.unsplash.com/photo-1583337130417-6370e6f0b6a6?auto=format&fit=crop&w=1470&q=80'); opacity:0;"></div>
+<div class="bg-slide" id="bg3" style="background-image: url('https://images.unsplash.com/photo-1600180758895-0f9b5e6e7e1d?auto=format&fit=crop&w=1470&q=80'); opacity:0;"></div>
+<div class="overlay"></div>
+
+<header>
+<h1>Donate for Poor & Illiterate Children</h1>
+<p>Help children aged 2 to 15 get a better future</p>
+</header>
+
+<div class="content">
+<div class="donation-box">
+    <!-- Carousel -->
+    <div class="carousel" id="carousel">
+        <img src="https://images.unsplash.com/photo-1583337130417-6370e6f0b6a6?auto=format&fit=crop&w=1470&q=80" class="active" alt="Child1">
+        <img src="https://images.unsplash.com/photo-1600180758895-0f9b5e6e7e1d?auto=format&fit=crop&w=1470&q=80" alt="Child2">
+        <img src="https://images.unsplash.com/photo-1571171637578-41bc2dd41cd2?auto=format&fit=crop&w=1470&q=80" alt="Child3">
+    </div>
+
+    <h2>Support a Child Today</h2>
+    <p>Your donation can make a real difference in a child’s life!</p>
+
+    <input type="number" id="donationAmount" placeholder="Enter amount in ₹" min="1">
+
+    <br>
+
+    <button class="donation-button phonepe" onclick="donate('PhonePe')">Donate via PhonePe</button>
+    <button class="donation-button googlepay" onclick="donate('GooglePay')">Donate via Google Pay</button>
+
+    <!-- Progress bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar">₹0 / ₹10000</div>
+    </div>
+
+    <!-- QR Code -->
+    <div class="qr-container" id="qrCode"></div>
+    <p>Enter an amount to generate QR code for instant payment.</p>
+
+    <!-- Social Share -->
+    <div class="social-share">
+        <a href="#" class="whatsapp" id="shareWhatsApp">WhatsApp</a>
+        <a href="#" class="facebook" id="shareFacebook">Facebook</a>
+        <a href="#" class="twitter" id="shareTwitter">Twitter</a>
+        <a href="#" class="linkedin" id="shareLinkedIn">LinkedIn</a>
+    </div>
+</div>
+</div>
+
+<!-- Thank You Popup -->
+<div class="thankyou-popup" id="thankYouPopup">
+<h2>Thank You!</h2>
+<p>Your donation is greatly appreciated and will help children in need.</p>
+<button onclick="closePopup()">Close</button>
+</div>
+
+<footer>
+&copy; 2025 Children Charity. All Rights Reserved.
+</footer>
+
+<script>
+// Firebase Config
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_PROJECT_ID.firebaseio.com/",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "SENDER_ID",
+  appId: "APP_ID"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// Record donation
+function recordDonation(amount){
